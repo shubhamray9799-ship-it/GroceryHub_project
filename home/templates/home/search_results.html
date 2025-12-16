@@ -1,0 +1,199 @@
+{% load static %}
+{% load cart_extras %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Products | Search Result</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+    @keyframes pop {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.25); }
+        100% { transform: scale(1); }
+    }
+
+    @keyframes fadeScaleIn {
+        0% {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .animate-pop {
+        animation: pop 0.3s ease-in-out;
+    }
+
+    .animate-fade-scale {
+        animation: fadeScaleIn 0.35s ease-out;
+    }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-[#0b1f16] via-[#102e22] to-[#0b1f16]">
+
+    <!-- NAVBAR -->
+<nav class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+        <!-- LEFT: Back + Logo -->
+        <div class="flex items-center gap-4">
+            <!-- Back Button -->
+            <button onclick="window.history.back()"
+                class="text-lg font-semibold text-green-700 hover:text-green-900 transition">
+                ← Back
+            </button>
+
+            <!-- Logo -->
+            <h1 class="text-2xl font-extrabold text-green-700">
+                GroceryHub
+            </h1>
+        </div>
+
+        <!-- RIGHT: Home + Cart -->
+        <div class="flex items-center gap-6 text-lg font-semibold">
+            <a href="{% url 'home_page' %}"
+               class="text-gray-700 hover:text-green-600 transition">
+                Home
+            </a>
+
+            <a href="{% url 'cart_page' %}"
+               class="relative text-gray-700 hover:text-green-600 transition">
+                Cart 🛒
+            </a>
+        </div>
+
+    </div>
+</nav>
+
+
+    <!-- HEADER for space after NAVBAR--> 
+    <section class="text-center mt-12">
+        <h2 class="text-3xl font-extrabold text-white tracking-wide"></h2>
+    </section>
+
+    <!-- Products Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 px-2">
+        {% for product in products %}
+        <div class="relative bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden p-4 flex flex-col items-center transform transition-transform hover:scale-105 hover:shadow-2xl">
+
+            <!-- Category Ribbon -->
+            <div class="w-full bg-green-500 text-white py-1 text-center font-bold text-sm rounded-t-3xl">
+                {{ product.category }}
+            </div>
+
+            <!-- Product Image -->
+            <div class="relative w-full h-40 mb-4 rounded-b-3xl overflow-hidden">
+                <img src="{{ product.image.url }}" class="h-full w-full object-cover transition-transform duration-500 hover:scale-110">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
+            </div>
+
+            <!-- Product Info -->
+            <h2 class="text-white font-bold text-lg text-center mb-1">{{ product.name }}</h2>
+            <p class="text-green-300 font-semibold mb-2 text-center">₹{{ product.price }}</p>
+
+            <!-- Action Buttons -->
+            <div class="mt-3 text-center" id="cart-area-{{ product.id }}">
+            {% if product.id in cart_quantities %}
+                <div class="flex justify-center items-center gap-3">
+                    <button onclick="updateCart({{ product.id }}, 'minus')"
+                            class="w-8 h-8 rounded-full bg-gray-200 font-bold">−</button>
+
+                    <span id="qty-{{ product.id }}" class="font-semibold text-lg">
+                        {{ cart_quantities|get_item:product.id }}
+                    </span>
+
+                    <button onclick="updateCart({{ product.id }}, 'plus')"
+                            class="w-8 h-8 rounded-full bg-gray-200 font-bold">+</button>
+                </div>
+            {% else %}
+                <button onclick="addToCart({{ product.id }})"
+                    class="inline-block bg-green-600 text-white px-4 py-1 rounded-md text-sm font-semibold
+                            hover:bg-green-700 transition">Add to Cart
+                </button>
+            {% endif %}
+            </div>
+
+
+        </div>
+
+        {% empty %}
+        <div class="col-span-full text-center py-6 text-white/70 font-semibold">
+            No Products Found
+        </div>
+        {% endfor %}
+        
+    </div>
+</body>
+
+
+
+
+    <script>
+    function addToCart(productId) {
+        fetch(`/cart/ajax/add/${productId}/`)
+        .then(res => res.json())
+        .then(data => {
+
+            const cartArea = document.getElementById(`cart-area-${productId}`);
+            const card = document.getElementById(`card-${productId}`);
+
+            cartArea.innerHTML = `
+                <div class="flex justify-center items-center gap-3 animate-fade-scale">
+                    <button onclick="updateCart(${productId}, 'minus')"
+                            class="w-8 h-8 rounded-full bg-gray-200 font-bold">−</button>
+
+                    <span id="qty-${productId}" class="font-semibold text-lg">
+                        ${data.quantity}
+                    </span>
+
+                    <button onclick="updateCart(${productId}, 'plus')"
+                            class="w-8 h-8 rounded-full bg-gray-200 font-bold">+</button>
+                </div>
+            `;
+
+            // card pop feedback
+            card.classList.add("animate-pop");
+            setTimeout(() => card.classList.remove("animate-pop"), 300);
+        });
+    }
+
+    function updateCart(productId, action) {
+        fetch(`/cart/ajax/update/${productId}/?action=${action}`)
+        .then(res => res.json())
+        .then(data => {
+
+            const qtySpan = document.getElementById(`qty-${productId}`);
+
+            if (data.quantity === 0) {
+                document.getElementById(`cart-area-${productId}`).innerHTML = `
+                    <button onclick="addToCart(${productId})"
+                            class="inline-block bg-green-600 text-white px-4 py-1 rounded-md text-sm font-semibold
+                                hover:bg-green-700 transition animate-fade-scale">
+                        Add to Cart
+                    </button>
+                `;
+            } else {
+                qtySpan.innerText = data.quantity;
+
+                // quantity pop animation
+                qtySpan.classList.add("animate-pop");
+                setTimeout(() => qtySpan.classList.remove("animate-pop"), 300);
+            }
+        });
+    }
+    </script>
+
+
+</html>
+
+
+
+

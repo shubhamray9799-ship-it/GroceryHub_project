@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales Report</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-gray-100 p-6">
+
+<h1 class="text-3xl font-bold mb-8">📊 Sales Report</h1>
+
+<!-- CHARTS -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+    <!-- WEEKLY SALES -->
+    <div class="bg-white p-6 rounded-xl shadow h-[400px]">
+        <h2 class="text-lg font-semibold mb-4">Weekly Sales</h2>
+        <canvas id="weeklyChart"></canvas>
+    </div>
+
+    <!-- MONTHLY SALES -->
+    <div class="bg-white p-6 rounded-xl shadow h-[400px]">
+        <h2 class="text-lg font-semibold mb-4">Monthly Sales</h2>
+        <canvas id="monthlyChart"></canvas>
+    </div>
+
+</div>
+
+<a href="{% url 'admin_dashboard' %}"
+   class="inline-block mt-8 text-green-600 font-semibold">
+    ← Back to Dashboard
+</a>
+
+<!-- CHART JS -->
+<script>
+const weeklyLabels = [{% for d in weekly_data %}"{{ d.day }}",{% endfor %}]
+const weeklySales = [{% for d in weekly_data %}{{ d.total|default:0 }},{% endfor %}]
+
+new Chart(document.getElementById("weeklyChart"), {
+    type: 'line',
+    data: {
+        labels: weeklyLabels,
+        datasets: [{
+            label: 'Weekly Sales',
+            data: weeklySales,
+            borderWidth: 2,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+})
+
+const monthlyLabels = [{% for m in monthly_data %}"Month {{ m.month }}",{% endfor %}]
+const monthlySales = [{% for m in monthly_data %}{{ m.total|default:0 }},{% endfor %}]
+
+new Chart(document.getElementById("monthlyChart"), {
+    type: 'bar',
+    data: {
+        labels: monthlyLabels,
+        datasets: [{
+            label: 'Monthly Sales',
+            data: monthlySales,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+})
+</script>
+
+</body>
+</html>

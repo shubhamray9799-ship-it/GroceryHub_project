@@ -1,0 +1,41 @@
+{% load static %}
+<script src="https://cdn.tailwindcss.com"></script>
+
+<h1 class="text-3xl font-bold mb-6">🛍 Categories</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+    <div class="bg-white p-6 rounded-xl shadow">
+        <form method="POST">
+            {% csrf_token %}
+            <input name="name" placeholder="Category name"
+                class="w-full border p-3 rounded mb-4">
+            <button class="bg-green-600 text-white px-6 py-2 rounded">
+                Add Category
+            </button>
+
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+
+
+        </form>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow">
+        <ul class="space-y-3">
+            {% for cat in categories %}
+            <li class="flex justify-between">
+                {{ cat.name }}
+                <a href="{% url 'delete_category' cat.id %}"
+                   class="text-red-600">Delete</a>
+            </li>
+            {% empty %}
+            <p>No categories</p>
+            {% endfor %}
+        </ul>
+    </div>
+
+</div>

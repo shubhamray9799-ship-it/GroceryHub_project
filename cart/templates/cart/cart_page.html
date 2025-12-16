@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Cart | GroceryHub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #e9f7ef, #ffffff);
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(90deg, #0f9b0f, #38ef7d);
+        }
+        .cart-card {
+            border-radius: 18px;
+        }
+        .product-img {
+            width: 65px;
+            height: 65px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        .qty-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+        .summary-card {
+            border-radius: 18px;
+            background: #f9fff9;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark shadow">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-4" href="/home/">GroceryHub</a>
+        <div class="d-flex gap-2">
+            <a href="/home/" class="btn btn-light btn-sm fw-semibold">Home</a>
+            <a href="/products/" class="btn btn-outline-light btn-sm fw-semibold">Continue Shopping</a>
+            <a href="{% url 'user_logout' %}" class="btn btn-danger btn-sm fw-semibold">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<!-- CART SECTION -->
+<div class="container mt-5 mb-5">
+    <div class="row g-4">
+
+        <!-- CART ITEMS -->
+        <div class="col-lg-8">
+            <div class="card cart-card shadow-sm p-4">
+
+                <h3 class="text-success mb-4 fw-bold">🛒 Your Cart</h3>
+
+                {% if items %}
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead class="table-success">
+                            <tr class="text-center">
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Subtotal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                        {% for item in items %}
+                        <tr>
+                            <!-- PRODUCT -->
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ item.product.image.url }}" class="product-img">
+                                    <strong>{{ item.product.name }}</strong>
+                                </div>
+                            </td>
+
+                            <!-- QUANTITY -->
+                            <td class="text-center">
+                                <form method="POST" action="{% url 'update_quantity' item.id %}"
+                                      class="d-flex justify-content-center align-items-center gap-2">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-danger qty-btn" name="action" value="decrease">−</button>
+                                    <span class="fw-bold">{{ item.quantity }}</span>
+                                    <button class="btn btn-outline-success qty-btn" name="action" value="increase">+</button>
+                                </form>
+                            </td>
+
+                            <!-- PRICE -->
+                            <td class="text-end">₹{{ item.product.price|floatformat:2 }}</td>
+
+                            <!-- SUBTOTAL -->
+                            <td class="text-end fw-semibold">₹{{ item.subtotal|floatformat:2 }}</td>
+
+                            <!-- REMOVE -->
+                            <td class="text-center">
+                                <a href="{% url 'remove_item' item.id %}" class="btn btn-sm btn-danger">
+                                    ✕
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        </tbody>
+                    </table>
+                </div>
+
+                {% else %}
+                    <div class="alert alert-warning text-center py-4">
+                        🛒 Your cart is empty
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ORDER SUMMARY -->
+        <div class="col-lg-4">
+            <div class="card summary-card shadow-sm p-4 sticky-top" style="top: 90px;">
+                <h4 class="fw-bold mb-3 text-success">Order Summary</h4>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total Items</span>
+                    <strong>{{ items|length }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Grand Total</span>
+                    <strong class="text-success fs-5">₹{{ grand_total|floatformat:2 }}</strong>
+                </div>
+
+                <a href="{% url 'checkout_page' %}" class="btn btn-success w-100 fw-semibold py-2">
+                    Proceed to Checkout →
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

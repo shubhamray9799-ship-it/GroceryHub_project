@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Orders | GroceryHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<!-- Page Container -->
+<div class="max-w-6xl mx-auto px-4 py-8">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">My Orders</h1>
+        <a href="/home/"
+           class="text-green-600 font-medium hover:underline">
+            ← Continue Shopping
+        </a>
+    </div>
+
+    {% if orders %}
+        {% for order in orders %}
+        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+
+            <!-- Order Top Bar -->
+            <div class="bg-gray-50 px-6 py-4 flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+
+                <div>
+                    <p class="text-sm text-gray-500">ORDER ID</p>
+                    <p class="text-lg font-semibold text-gray-800">
+                        #{{ order.id }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-sm text-gray-500">ORDER DATE</p>
+                    <p class="font-medium">
+                        {{ order.created_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+
+                <span class="inline-block px-4 py-1 rounded-full text-sm font-semibold
+                    {% if order.status == 'Delivered' %}
+                        bg-green-100 text-green-700
+                    {% elif order.status == 'Cancelled' %}
+                        bg-red-100 text-red-700
+                    {% else %}
+                        bg-yellow-100 text-yellow-700
+                    {% endif %}
+                ">
+                    {{ order.status }}
+                </span>
+            </div>
+
+            <!-- Order Items -->
+            <div class="px-6 py-5">
+                <ul class="divide-y">
+                    {% for item in order.items.all %}
+                    <li class="py-4 flex justify-between items-center">
+                        <div>
+                            <p class="font-medium text-gray-800">
+                                {{ item.product_name }}
+                            </p>
+                            <p class="text-sm text-gray-500">
+                                Quantity: {{ item.quantity }}
+                            </p>
+                        </div>
+                        <p class="font-semibold text-gray-800">
+                            ₹{{ item.price }}
+                        </p>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <!-- Order Footer -->
+                <div class="mt-5 flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+                    <p class="text-lg font-bold text-gray-800">
+                        Total: ₹{{ order.total_amount }}
+                    </p>
+
+                    <div class="flex gap-3">
+                        <a href="{% url 'order_detail' order.id %}"
+                            class="border border-green-600 text-green-600 px-4 py-2 rounded-lg hover:bg-green-50">
+                            View Details
+                        </a>
+
+
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <!-- Empty Orders -->
+        <div class="bg-white p-12 rounded-xl shadow text-center">
+            <p class="text-xl text-gray-600">
+                You haven’t placed any orders yet.
+            </p>
+            <a href="/products"
+               class="inline-block mt-5 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700">
+                Start Shopping
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card p-4 text-center">
+        <h2 class="text-success">Order Placed Successfully! 🎉</h2>
+        <p>Thank you for your purchase.</p>
+
+        <h4>Order ID: {{ order.id }}</h4>
+        <p>Total Amount: ₹{{ order.total_amount }}</p>
+
+        <a href="/cart/orders/{{ order.id }}/" class="btn btn-primary mt-3">
+            View Order Details
+        </a>
+
+        <a href="/home/" class="btn btn-secondary mt-3">
+            Back to Home
+        </a>
+    </div>
+</div>
+{% endblock %}

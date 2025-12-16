@@ -1,0 +1,165 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register | GroceryHub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen flex items-center justify-center relative overflow-hidden bg-[#0b1f16]">
+
+<!-- Animated Gradient -->
+<div class="absolute inset-0 bg-gradient-to-br from-green-900 via-emerald-800 to-lime-700 animate-gradient"></div>
+
+<!-- Floating Blobs -->
+<div class="absolute -top-32 -left-32 w-[500px] h-[500px] bg-green-500 rounded-full blur-[150px] opacity-30 animate-float"></div>
+<div class="absolute top-1/3 -right-32 w-[450px] h-[450px] bg-emerald-400 rounded-full blur-[150px] opacity-30 animate-float delay-2000"></div>
+<div class="absolute bottom-[-200px] left-1/3 w-[500px] h-[500px] bg-lime-400 rounded-full blur-[180px] opacity-20 animate-float delay-4000"></div>
+
+<!-- Overlay -->
+<div class="absolute inset-0 bg-black/40"></div>
+
+<!-- Register Card -->
+<div class="relative z-10 w-full max-w-md bg-white/90 backdrop-blur-xl rounded-2xl shadow-2xl p-8">
+
+    <!-- Header -->
+    <div class="text-center mb-6">
+        <h1 class="text-3xl font-extrabold text-green-700">Create Account</h1>
+        <p class="text-gray-500 text-sm mt-1">Join GroceryHub today</p>
+    </div>
+
+    {% if messages %}
+    <div class="mb-4 text-center">
+        {% for message in messages %}
+            <p class="text-red-600 font-semibold">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Tabs -->
+    <div class="flex mb-6 bg-gray-100 rounded-xl overflow-hidden">
+        <button id="tab-password"
+                class="w-1/2 py-2 text-sm font-semibold bg-green-600 text-white transition">
+            Password
+        </button>
+        <button id="tab-otp"
+                class="w-1/2 py-2 text-sm font-semibold text-green-700 transition">
+            OTP
+        </button>
+    </div>
+
+    <!-- PASSWORD REGISTER -->
+    <form id="form-password" method="POST" action="{% url 'register' %}" class="space-y-4">
+        {% csrf_token %}
+
+        <input type="text" name="name" placeholder="Full Name" required
+               class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-green-600 focus:outline-none">
+
+        <input type="tel" name="phone" placeholder="Phone Number" pattern="[0-9]{10}" required
+               class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-green-600 focus:outline-none">
+
+        <input type="email" name="email" placeholder="Email Address" required
+               class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-green-600 focus:outline-none">
+
+        <input type="password" name="password" placeholder="Password" required
+               class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-green-600 focus:outline-none">
+
+        <input type="password" name="confirm_password" placeholder="Confirm Password" required
+               class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-green-600 focus:outline-none">
+
+        <button type="submit"
+                class="w-full bg-green-600 text-white py-2.5 rounded-lg font-semibold hover:bg-green-700 transition">
+            Create Account
+        </button>
+    </form>
+
+    <!-- OTP REGISTER -->
+    <form id="form-otp" method="POST" action="{% url 'register' %}" class="space-y-4 hidden">
+        {% csrf_token %}
+
+        <input type="text" name="name" placeholder="Full Name" required
+               class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-green-600 focus:outline-none">
+
+        <div class="flex gap-2">
+            <input type="tel" name="phone" placeholder="Phone Number" pattern="[0-9]{10}" required
+                   class="flex-1 px-4 py-2 rounded-lg border focus:ring-2 focus:ring-green-600 focus:outline-none">
+            <button type="button" id="send-otp"
+                    class="bg-green-600 text-white px-4 rounded-lg hover:bg-green-700">
+                Send
+            </button>
+        </div>
+
+        <div id="otp-section" class="hidden">
+            <input type="text" name="otp" placeholder="Enter OTP" required
+                   class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-green-600 focus:outline-none">
+        </div>
+
+        <input type="email" name="email" placeholder="Email Address" required
+               class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-green-600 focus:outline-none">
+
+        <button type="submit"
+                class="w-full bg-green-600 text-white py-2.5 rounded-lg font-semibold hover:bg-green-700 transition">
+            Register via OTP
+        </button>
+    </form>
+
+    <p class="text-center text-sm text-gray-600 mt-6">
+        Already have an account?
+        <a href="{% url 'login' %}" class="text-green-700 font-semibold hover:underline">
+            Login
+        </a>
+    </p>
+</div>
+
+<style>
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.animate-gradient {
+    background-size: 400% 400%;
+    animation: gradientShift 18s ease infinite;
+}
+@keyframes float {
+    0%,100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-30px) translateX(20px); }
+}
+.animate-float {
+    animation: float 14s ease-in-out infinite;
+}
+.delay-2000 { animation-delay: 2s; }
+.delay-4000 { animation-delay: 4s; }
+</style>
+
+<script>
+const tabPassword = document.getElementById('tab-password');
+const tabOtp = document.getElementById('tab-otp');
+const formPassword = document.getElementById('form-password');
+const formOtp = document.getElementById('form-otp');
+const otpSection = document.getElementById('otp-section');
+
+tabPassword.onclick = () => {
+    formPassword.classList.remove('hidden');
+    formOtp.classList.add('hidden');
+    tabPassword.classList.add('bg-green-600','text-white');
+    tabOtp.classList.remove('bg-green-600','text-white');
+};
+
+tabOtp.onclick = () => {
+    formOtp.classList.remove('hidden');
+    formPassword.classList.add('hidden');
+    tabOtp.classList.add('bg-green-600','text-white');
+    tabPassword.classList.remove('bg-green-600','text-white');
+};
+
+document.getElementById('send-otp').onclick = () => {
+    otpSection.classList.remove('hidden');
+    alert('OTP sent successfully');
+};
+</script>
+
+</body>
+</html>

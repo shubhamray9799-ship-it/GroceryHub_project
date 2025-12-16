@@ -1,0 +1,159 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order #{{ order.id }} | Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-8">
+
+<!-- HEADER -->
+<div class="flex justify-between items-center mb-8">
+    <h1 class="text-3xl font-bold">Order #{{ order.id }}</h1>
+    <a href="{% url 'admin_dashboard' %}"
+       class="bg-gray-800 text-white px-5 py-2 rounded-lg hover:bg-gray-900">
+        ⬅ Back
+    </a>
+</div>
+
+{% if messages %}
+{% for message in messages %}
+<div class="mb-6 p-4 rounded-lg
+    {% if message.tags == 'success' %} bg-green-100 text-green-800
+    {% elif message.tags == 'error' %} bg-red-100 text-red-800
+    {% endif %}">
+    {{ message }}
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- ORDER INFO -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+
+    <div class="bg-white shadow-lg rounded-xl p-6">
+        <h2 class="text-xl font-semibold mb-4">Customer Details</h2>
+        <p><strong>Name:</strong> {{ order.full_name }}</p>
+        <p><strong>Phone:</strong> {{ order.phone }}</p>
+        <p><strong>Address:</strong> {{ order.address }}, {{ order.city }}</p>
+        <p><strong>Country:</strong> {{ order.country }}</p>
+    </div>
+
+    <div class="bg-white shadow-lg rounded-xl p-6">
+        <h2 class="text-xl font-semibold mb-4">Order Summary</h2>
+        <p><strong>Total:</strong> ₹{{ order.total_amount }}</p>
+        <p><strong>Payment:</strong> {{ order.payment_method|upper }}</p>
+
+        <p class="mt-2"><strong>Status:</strong>
+            <span class="px-3 py-1 rounded-full text-sm
+                {% if order.status == 'pending' %} bg-yellow-200 text-yellow-800
+                {% elif order.status == 'processing' %} bg-blue-200 text-blue-800
+                {% elif order.status == 'out for delivery' %} bg-indigo-200 text-indigo-800
+                {% elif order.status == 'delivered' %} bg-green-200 text-green-800
+                {% elif order.status == 'rejected' %} bg-red-200 text-red-800
+                {% endif %}">
+                {{ order.status|title }}
+            </span>
+        </p>
+
+        <p class="mt-2"><strong>Date:</strong> {{ order.created_at }}</p>
+    </div>
+</div>
+
+<!-- ORDER ITEMS -->
+<div class="bg-white shadow-lg rounded-xl p-6 mb-10">
+    <h2 class="text-2xl font-semibold mb-6">Ordered Items</h2>
+
+    <table class="w-full text-left">
+        <thead>
+            <tr class="border-b">
+                <th class="py-3">Product</th>
+                <th class="py-3">Price</th>
+                <th class="py-3">Qty</th>
+                <th class="py-3">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr class="border-b">
+                <td class="py-3">{{ item.product.name }}</td>
+                <td>₹{{ item.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td class="font-semibold">₹{{ item.subtotal }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- APPROVE / REJECT -->
+{% if order.status == "pending" %}
+<div class="bg-white shadow-lg rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4">Order Action</h2>
+
+    <div class="grid grid-cols-2 gap-4">
+
+        <!-- APPROVE -->
+        <form method="POST"
+              action="{% url 'update_order_status' order.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="processing">
+
+            <button
+                type="submit"
+                class="w-full bg-green-600 text-white py-3 rounded-lg
+                       hover:bg-green-700 font-semibold">
+                ✅ Approve
+            </button>
+        </form>
+
+        <!-- REJECT -->
+        <form method="POST"
+              action="{% url 'update_order_status' order.id %}"
+              onsubmit="return confirm('Reject this order?');">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="cancelled">
+
+            <button
+                type="submit"
+                class="w-full bg-red-600 text-white py-3 rounded-lg
+                       hover:bg-red-700 font-semibold">
+                ❌ Reject
+            </button>
+        </form>
+
+    </div>
+</div>
+{% endif %}
+
+
+{% if order.status != "cancelled" and order.status != "delivered" %}
+<div class="bg-white shadow-lg rounded-xl p-6">
+    <h2 class="text-xl font-semibold mb-4">Update Order Status</h2>
+
+    <form method="POST" action="{% url 'update_order_status' order.id %}" class="flex gap-4 items-center">
+        {% csrf_token %}
+        <select name="status" class="border p-3 rounded-lg">
+            {% for key, value in order.STATUS_CHOICES %}
+                {% if key != "cancelled" %}
+                    <option value="{{ key }}"
+                        {% if order.status == key %}selected{% endif %}>
+                        {{ value }}
+                    </option>
+                {% endif %}
+            {% endfor %}
+        </select>
+
+        <button
+            type="submit"
+            class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700">
+            Update
+        </button>
+    </form>
+</div>
+{% endif %}
+
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+<h2>Add Shop</h2>
+
+<form method="post">
+    {% csrf_token %}
+    <label>Shop Name</label>
+    <input type="text" name="name" required>
+
+    <label>Location</label>
+    <input type="text" name="location">
+
+    <button type="submit">Add Shop</button>
+</form>

@@ -1,0 +1,156 @@
+{% extends 'adminpanel/admin_base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">📦 Orders</h2>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-dark">
+            ← Back
+        </a>
+    </div>
+
+    {% if orders %}
+        {% for order in orders %}
+        <div class="card mb-4 shadow border-0">
+
+            <!-- ORDER HEADER -->
+            <div class="card-header d-flex justify-content-between align-items-center text-white"
+                 style="background: linear-gradient(135deg, #198754, #146c43);">
+                <div>
+                    <strong>Order #{{ order.id }}</strong>
+                    <span class="badge bg-light text-dark ms-2">
+                        {{ order.created_at|date:"d M Y, h:i A" }}
+                    </span>
+                </div>
+
+                <span class="badge
+                    {% if order.status|lower == 'pending' %}bg-warning
+                    {% elif order.status|lower == 'processing' %}bg-info
+                    {% elif 'out for delivery' in order.status|lower %}bg-primary
+                    {% elif order.status|lower == 'delivered' %}bg-success
+                    {% elif order.status|lower == 'rejected' %}bg-danger
+                    {% endif %}">
+                    {{ order.status }}
+                </span>
+            </div>
+
+            <!-- ORDER BODY -->
+            <div class="card-body">
+
+                <!-- CUSTOMER DETAILS -->
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p><strong>👤 Customer:</strong> {{ order.user.username }}</p>
+                        <p><strong>📞 Phone:</strong> {{ order.phone }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>📍 Address:</strong> {{ order.address }}</p>
+                        <p><strong>🌆 City:</strong> {{ order.city }}</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <h5 class="text-success fw-bold">₹{{ order.total_amount }}</h5>
+                        <small class="text-muted">Total Amount</small>
+                    </div>
+                </div>
+
+                <!-- ITEMS TABLE -->
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered table-sm align-middle">
+                        <thead class="table-light text-center">
+                            <tr>
+                                <th>Product</th>
+                                <th width="120">Qty</th>
+                                <th width="150">Price</th>
+                                <th width="150">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td class="text-center">{{ item.quantity }}</td>
+                                <td class="text-end">₹{{ item.price }}</td>
+                                <td class="text-end">₹{{ item.subtotal }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- APPROVE / REJECT -->
+                {% if order.status == "pending" %}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <a href="{% url 'approve_order' order.id %}" class="btn btn-success w-100">
+                            ✔ Approve Order
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="{% url 'reject_order' order.id %}" 
+                        class="btn btn-danger w-100"
+                        onclick="return confirm('Reject this order?');">
+                            ❌ Reject Order
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+
+                <!-- UPDATE STATUS (ORDER FLOW ONLY) -->
+                {% if order.status != "delivered" and order.status != "rejected" %}
+                <form method="post" action="{% url 'update_order_status' order.id %}">
+                    {% csrf_token %}
+                    <div class="row align-items-center">
+
+                        <div class="col-md-6">
+                            <select name="status" class="form-select">
+
+                                {% if order.status == "processing" %}
+                                    <option value="out for delivery">Out for Delivery</option>
+                                {% elif order.status == "out for delivery" %}
+                                    <option value="delivered">Delivered</option>
+                                {% endif %}
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <button class="btn btn-success w-100">
+                                ✔ Update Status
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                {% endif %}
+
+
+                <!-- FINAL STATES -->
+                {% if order.status|lower == "delivered" %}
+                    <p class="text-success fw-semibold mt-3">✔ Order Completed</p>
+                {% elif order.status|lower == "rejected" %}
+                    <p class="text-danger fw-semibold mt-3">❌ Order Rejected</p>
+                {% endif %}
+
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-warning text-center">
+            No orders found.
+        </div>
+    {% endif %}
+
+</div>
+
+<!-- AUTO REFRESH -->
+<script>
+    setTimeout(function () {
+        window.location.reload();
+    }, 10000);
+</script>
+
+{% endblock %}

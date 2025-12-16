@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ shop.shop_name }}</h2>
+    <p>{{ shop.address }}</p>
+
+    <div class="row mt-4">
+        {% for p in products %}
+        <div class="col-md-3">
+            <div class="card p-3 mb-4">
+                <img src="{{ p.image.url }}" class="img-fluid"/>
+                <h5 class="mt-2">{{ p.name }}</h5>
+                <p>₹{{ p.price }}</p>
+                <a href="/cart/add/{{ p.id }}/" class="btn btn-success">Add to Cart</a>
+            </div>
+        </div>
+        {% empty %}
+        <p>No products found for this shop.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
